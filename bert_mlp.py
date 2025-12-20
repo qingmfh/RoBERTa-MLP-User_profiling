@@ -264,8 +264,8 @@ def main():
     
     # 保存
     df['user_vector'] = list(final_profiles)
-    df.to_csv('data_with_profiles.csv', index=False)
-    print("Saved to data_with_profiles.csv")
+    df.to_csv('./output/vector/data_with_profiles.csv', index=False)
+    print("Saved to ./output/vector/data_with_profiles.csv")
 
 if __name__ == "__main__":
     main()

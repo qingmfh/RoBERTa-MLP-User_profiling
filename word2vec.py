@@ -149,5 +149,5 @@ for i, v in enumerate(accuracies):
     plt.text(i, v + 0.005, f'{v:.4f}', ha='center', va='bottom', fontsize=11, fontweight='bold')
 
 plt.tight_layout()
-plt.savefig('model_comparison_word2vec.png')
-print("图表已保存为 model_comparison_word2vec.png")
+plt.savefig('./output/img/model_comparison_word2vec.png')
+print("图表已保存为 ./output/img/model_comparison_word2vec.png")

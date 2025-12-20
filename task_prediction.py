@@ -38,7 +38,7 @@ def load_data(filepath):
     return X, y
 
 def main():
-    input_file = 'data_with_profiles.csv'
+    input_file = './output/vector/data_with_profiles.csv'
     
     try:
         X, y = load_data(input_file)
@@ -60,8 +60,9 @@ def main():
         'XGBoost': XGBClassifier(use_label_encoder=False, eval_metric='logloss')
     }
 
+
     results = {}
-    
+    y_preds = {}
     print("\n开始训练模型 (BERT Embeddings)...")
     for name, model in models.items():
         print(f"正在训练 {name}...")
@@ -69,27 +70,41 @@ def main():
         y_pred = model.predict(X_test)
         acc = accuracy_score(y_test, y_pred)
         results[name] = acc
+        y_preds[name] = y_pred
         print(f"{name} 准确率: {acc:.4f}")
+        print(classification_report(y_test, y_pred, target_names=le.classes_))
 
-    # Plotting
+    # 绘制准确率对比图
     names = list(results.keys())
     values = list(results.values())
 
     plt.figure(figsize=(10, 6))
     plt.plot(names, values, marker='s', linestyle='-', color="#045209", linewidth=2, markersize=8)
-    
     for i, v in enumerate(values):
         plt.text(i, v + 0.001, f'{v:.4f}', ha='center', va='bottom', fontsize=12)
-
     plt.title('BERT + MLP', fontsize=16)
     plt.xlabel('Models', fontsize=16)
     plt.ylabel('Accuracy', fontsize=16)
     plt.grid(True, linestyle='--', alpha=0.7)
     plt.ylim(min(values) - 0.05, max(values) + 0.05)
-    
-    output_img = 'task_prediction_bert_comparison.png'
+    output_img = './output/img/task_prediction_bert_comparison.png'
     plt.savefig(output_img, dpi=300, bbox_inches='tight')
     print(f"\n结果图表已保存为: {output_img}")
+
+    # 选取最高准确率模型，绘制混淆矩阵
+    best_model_name = max(results, key=results.get)
+    best_y_pred = y_preds[best_model_name]
+    print(f"\n最高准确率模型: {best_model_name}, 准确率: {results[best_model_name]:.4f}")
+
+    from sklearn.metrics import confusion_matrix
+    cm = confusion_matrix(y_test, best_y_pred)
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=le.classes_, yticklabels=le.classes_)
+    plt.title(f'混淆矩阵 - {best_model_name}')
+    plt.xlabel('预测标签')
+    plt.ylabel('真实标签')
+    plt.tight_layout()
+    plt.show()
 
 if __name__ == "__main__":
     main()

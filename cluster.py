@@ -109,7 +109,7 @@ def visualize_clusters(X, y, output_file='user_clusters_tsne.png'):
     plt.show()
 
 def main():
-    input_file = 'data_with_profiles.csv'
+    input_file = './data/data_with_profiles.csv'
     
     try:
         X, y, _ = load_data(input_file)

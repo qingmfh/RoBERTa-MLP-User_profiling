@@ -107,39 +107,31 @@ for name, model in models.items():
     print("-" * 30)
 
 # 9. 绘制对比图
+
 print("\n绘制准确率对比图...")
 plt.figure(figsize=(10, 6))
-# 使用折线图绘制，更清晰地展示模型间的性能差异
 model_names = list(results.keys())
 accuracies = list(results.values())
-
-# 使用深蓝色 (#0077b6) 和方形标记 ('s')，保持颜色一致
 plt.plot(model_names, accuracies, marker='s', markersize=10, linestyle='-', linewidth=3, color='#0077b6', markerfacecolor='#0077b6', markeredgecolor='#0077b6')
 plt.title('TF-IDF', fontsize=14, pad=20)
 plt.ylabel('Accuracy', fontsize=12)
 plt.xlabel('Models', fontsize=12)
-
-# 动态缩放 y 轴，让折线的起伏更明显，方便论文观察差距
-plt.ylim(min(accuracies) - 0.02, max(accuracies) + 0.03) 
+plt.ylim(min(accuracies) - 0.02, max(accuracies) + 0.03)
 plt.grid(True, linestyle=':', alpha=0.6)
-
-# 在折线点上显示数值
 for i, v in enumerate(accuracies):
     plt.text(i, v + 0.005, f'{v:.4f}', ha='center', va='bottom', fontsize=11, fontweight='bold')
-
 plt.tight_layout()
-plt.savefig('model_comparison_tfidf.png')
-print("图表已保存为 model_comparison_tfidf.png")
+plt.savefig('./output/img/model_comparison_tfidf.png')
+print("图表已保存为 ./output/img/model_comparison_tfidf.png")
 
 # 10. 生成用户画像 (使用 SVD 降维作为 Baseline 的画像)
 print("\n生成 Baseline 用户画像 (SVD)...")
 svd = TruncatedSVD(n_components=128, random_state=42)
 user_profiles = svd.fit_transform(X)
-np.save('user_profiles_tfidf.npy', user_profiles)
+np.save('./output/vector/user_profiles_tfidf.npy', user_profiles)
 print('用户画像已保存, shape:', user_profiles.shape)
 
 # 保存带画像的数据
-# 注意：这里只保存前 128 维 SVD 特征作为向量，方便后续对比
 df['user_vector_tfidf'] = list(user_profiles)
-# df.to_csv('data_with_profiles_tfidf.csv', index=False) # 文件较大，按需保存
+# df.to_csv('./output/vector/data_with_profiles_tfidf.csv', index=False) # 文件较大，按需保存
 print("Baseline 流程结束。")
